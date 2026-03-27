@@ -27,8 +27,14 @@ const requestHandler = async (req, res) => {
       break;
     case "/write":
       await fs.writeFileSync(
-        "class_age.txt",
-        "Micheal::50,Amrah::45,Divine::40,David::35,Godwin::30",
+        "class_age.json",
+        JSON.stringify([
+          { student: "Micheal", age: "50" },
+          { student: "Amrah", age: "45" },
+          { student: "Divine", age: "40" },
+          { student: "David", age: "35" },
+          { student: "Godwin", age: "30" },
+        ]),
       );
       res.writeHead(200, { "Content-Type": "application/json" });
       res.end(
@@ -39,23 +45,31 @@ const requestHandler = async (req, res) => {
       );
       break;
     case "/read":
-      const data = await fs.readFileSync("class_age.txt", "utf8");
-      console.log("data_______", data);
-      const students = data.split(",").map((stud_age) => {
-        const arr = stud_age.split("::");
-        return {
-          student: arr[0],
-          age: arr[1],
-        };
-      });
-      res.writeHead(200, { "Content-Type": "application/json" });
-      res.end(
-        JSON.stringify({
-          status: true,
-          message: "read success",
-          data: students,
-        }),
-      );
+      try {
+      } catch (error) {}
+
+      try {
+        const data = await fs.readFileSync("class_age.json", "utf8");
+        const students = JSON.parse(data);
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            status: true,
+            message: "read success",
+            data: students,
+          }),
+        );
+      } catch (error) {
+        console.error(error?.message ?? "");
+        res.writeHead(500, { "Content-Type": "application/json" });
+        res.end(
+          JSON.stringify({
+            status: false,
+            message: "read error" + error?.message ?? "",
+            error,
+          }),
+        );
+      }
       break;
     default:
       res.writeHead(404, { "Content-Type": "text/plain" });
