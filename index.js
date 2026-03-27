@@ -1,6 +1,7 @@
 const http = require("http");
 const os = require("os");
 const fs = require("fs");
+const path = require("path");
 
 const requestHandler = async (req, res) => {
   console.log("Received request:", req.method, req.url);
@@ -45,11 +46,10 @@ const requestHandler = async (req, res) => {
       );
       break;
     case "/read":
+      console.log("directory name", __dirname);
+      const filepath = path.join(__dirname, "data/class_age.json");
       try {
-      } catch (error) {}
-
-      try {
-        const data = await fs.readFileSync("class_age.json", "utf8");
+        const data = await fs.readFileSync(filepath, "utf8");
         const students = JSON.parse(data);
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(
